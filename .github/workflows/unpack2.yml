@@ -1,0 +1,34 @@
+name: Unpack assets v2
+on:
+  push:
+    branches: [main]
+    paths: ['million-assets2.zip', 'million-index2.html']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and publish v2
+        run: |
+          if [ -f million-index2.html ]; then mv -f million-index2.html index.html; fi
+          if [ -f million-assets2.zip ]; then
+            rm -rf assets _tmp
+            mkdir -p assets _tmp
+            unzip -o million-assets2.zip -d _tmp
+            if [ -d _tmp/assets ]; then cp -a _tmp/assets/. assets/; else cp -a _tmp/. assets/; fi
+            if [ -d assets/assets ]; then cp -a assets/assets/. assets/; rm -rf assets/assets; fi
+            rm -rf _tmp million-assets2.zip
+          fi
+          ls -la
+          ls assets | wc -l
+          ls assets | head -20
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish game v2 and unpack assets'
+            git push
+          fi

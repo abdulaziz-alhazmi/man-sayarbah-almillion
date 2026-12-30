@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>من سيربح المليون</title>
+<style>
+:root{--bg:#070d2b;--panel:#101a4d;--panel2:#16236b;--gold:#f5c542;--gold2:#ffe08a;--ink:#f4f6ff;--muted:#b9c2ec;--good:#2ecc71;--bad:#e74c3c;--line:#33439c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1d2c7d 0%,var(--bg) 60%);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;padding:14px 0 6px}
+.ring{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border:4px solid var(--gold);border-radius:50%;font-size:2rem;font-weight:800;color:var(--gold2);background:rgba(245,197,66,.08);box-shadow:0 0 34px rgba(245,197,66,.35)}
+h1{margin:12px 0 2px;font-size:clamp(1.7rem,5vw,2.6rem);color:var(--gold2)}
+.sub{color:var(--muted);margin:0 0 4px}
+.version{color:var(--muted);font-size:.85rem;margin:0}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+@media(min-width:860px){.layout{grid-template-columns:1fr 280px}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+h2{margin:0 0 10px;font-size:clamp(1.25rem,4vw,1.7rem);line-height:1.6;outline:none}
+.info{color:var(--muted);line-height:1.9;margin:0 0 14px;white-space:pre-line}
+.choices{display:grid;gap:12px}
+button.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:14px 16px;font-size:1.12rem;font-family:inherit;text-align:right;color:var(--ink);background:#0b1440;border:2px solid var(--line);border-radius:14px;cursor:pointer}
+button.choice:hover:not(:disabled),button.choice:focus-visible{border-color:var(--gold);background:#131f63;outline:none}
+button.choice:disabled{opacity:.38;cursor:not-allowed}
+.num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#231a00;font-weight:800;font-size:1.1rem}
+button.choice.life{border-style:dashed}
+button.choice.good{border-color:var(--good);background:rgba(46,204,113,.16)}
+button.choice.bad{border-color:var(--bad);background:rgba(231,76,60,.16)}
+.status{min-height:1.6em;color:var(--gold2);margin:14px 2px 0;line-height:1.7}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ladder li{display:flex;justify-content:space-between;padding:7px 12px;border-radius:9px;color:var(--muted);font-size:1rem}
+.ladder li.safe{color:var(--gold2);font-weight:700}
+.ladder li.now{background:var(--gold);color:#231a00;font-weight:800}
+.ladder li.done{color:var(--good)}
+details.card summary{cursor:pointer;font-size:1.15rem;font-weight:700;min-height:36px;color:var(--gold2)}
+.money{font-size:1.5rem;color:var(--gold2);font-weight:800}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="ring" aria-hidden="true">؟</div>
+<h1>من سيربح المليون</h1>
+<p class="sub">مع المقدّم سامي النور — خمسة عشر سؤالًا نحو المليون</p>
+<p class="version">الإصدار الثالث — ترحيب المقدّم والجمهور ومكالمات على السبيكر وحياة متسابقين وبطولة — ٧٥ سؤالًا بصوت المقدّم</p>
+</header>
+<div class="layout">
+<main class="card" id="app" aria-label="شاشة اللعبة"></main>
+<details class="card" id="ladderBox" open>
+<summary>سلّم الجوائز</summary>
+<ol class="ladder" id="ladder"></ol>
+</details>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</div>
+<div class="sr-only" aria-hidden="true"><audio preload="none" src="assets/host-greeting.mp3"></audio><audio preload="none" src="assets/host-welcome.mp3"></audio><audio preload="none" src="assets/host-test.mp3"></audio><audio preload="none" src="assets/host-qintro.mp3"></audio><audio preload="none" src="assets/host-qhard.mp3"></audio><audio preload="none" src="assets/host-correct1.mp3"></audio><audio preload="none" src="assets/host-correct2.mp3"></audio><audio preload="none" src="assets/host-wrong.mp3"></audio><audio preload="none" src="assets/host-fifty.mp3"></audio><audio preload="none" src="assets/host-phone.mp3"></audio><audio preload="none" src="assets/host-audience.mp3"></audio><audio preload="none" src="assets/host-confirm.mp3"></audio><audio preload="none" src="assets/host-walk.mp3"></audio><audio preload="none" src="assets/host-million.mp3"></audio><audio preload="none" src="assets/host-safe.mp3"></audio><audio preload="none" src="assets/host-finalq.mp3"></audio><audio preload="none" src="assets/host-switch.mp3"></audio><audio preload="none" src="assets/friend-hello.mp3"></audio><audio preload="none" src="assets/audience-intro.mp3"></audio><audio preload="none" src="assets/applause.mp3"></audio><audio preload="none" src="assets/cheer.mp3"></audio><audio preload="none" src="assets/ooh.mp3"></audio><audio preload="none" src="assets/phone-ring.mp3"></audio><audio preload="none" src="assets/tension.mp3"></audio><audio preload="none" src="assets/correct.mp3"></audio><audio preload="none" src="assets/wrong.mp3"></audio><audio preload="none" src="assets/q01-1.mp3"></audio><audio preload="none" src="assets/q01-2.mp3"></audio><audio preload="none" src="assets/q01-3.mp3"></audio><audio preload="none" src="assets/q01-4.mp3"></audio><audio preload="none" src="assets/q01-5.mp3"></audio><audio preload="none" src="assets/q02-1.mp3"></audio><audio preload="none" src="assets/q02-2.mp3"></audio><audio preload="none" src="assets/q02-3.mp3"></audio><audio preload="none" src="assets/q02-4.mp3"></audio><audio preload="none" src="assets/q02-5.mp3"></audio><audio preload="none" src="assets/q03-1.mp3"></audio><audio preload="none" src="assets/q03-2.mp3"></audio><audio preload="none" src="assets/q03-3.mp3"></audio><audio preload="none" src="assets/q03-4.mp3"></audio><audio preload="none" src="assets/q03-5.mp3"></audio><audio preload="none" src="assets/q04-1.mp3"></audio><audio preload="none" src="assets/q04-2.mp3"></audio><audio preload="none" src="assets/q04-3.mp3"></audio><audio preload="none" src="assets/q04-4.mp3"></audio><audio preload="none" src="assets/q04-5.mp3"></audio><audio preload="none" src="assets/q05-1.mp3"></audio><audio preload="none" src="assets/q05-2.mp3"></audio><audio preload="none" src="assets/q05-3.mp3"></audio><audio preload="none" src="assets/q05-4.mp3"></audio><audio preload="none" src="assets/q05-5.mp3"></audio><audio preload="none" src="assets/q06-1.mp3"></audio><audio preload="none" src="assets/q06-2.mp3"></audio><audio preload="none" src="assets/q06-3.mp3"></audio><audio preload="none" src="assets/q06-4.mp3"></audio><audio preload="none" src="assets/q06-5.mp3"></audio><audio preload="none" src="assets/q07-1.mp3"></audio><audio preload="none" src="assets/q07-2.mp3"></audio><audio preload="none" src="assets/q07-3.mp3"></audio><audio preload="none" src="assets/q07-4.mp3"></audio><audio preload="none" src="assets/q07-5.mp3"></audio><audio preload="none" src="assets/q08-1.mp3"></audio><audio preload="none" src="assets/q08-2.mp3"></audio><audio preload="none" src="assets/q08-3.mp3"></audio><audio preload="none" src="assets/q08-4.mp3"></audio><audio preload="none" src="assets/q08-5.mp3"></audio><audio preload="none" src="assets/q09-1.mp3"></audio><audio preload="none" src="assets/q09-2.mp3"></audio><audio preload="none" src="assets/q09-3.mp3"></audio><audio preload="none" src="assets/q09-4.mp3"></audio><audio preload="none" src="assets/q09-5.mp3"></audio><audio preload="none" src="assets/q10-1.mp3"></audio><audio preload="none" src="assets/q10-2.mp3"></audio><audio preload="none" src="assets/q10-3.mp3"></audio><audio preload="none" src="assets/q10-4.mp3"></audio><audio preload="none" src="assets/q10-5.mp3"></audio><audio preload="none" src="assets/q11-1.mp3"></audio><audio preload="none" src="assets/q11-2.mp3"></audio><audio preload="none" src="assets/q11-3.mp3"></audio><audio preload="none" src="assets/q11-4.mp3"></audio><audio preload="none" src="assets/q11-5.mp3"></audio><audio preload="none" src="assets/q12-1.mp3"></audio><audio preload="none" src="assets/q12-2.mp3"></audio><audio preload="none" src="assets/q12-3.mp3"></audio><audio preload="none" src="assets/q12-4.mp3"></audio><audio preload="none" src="assets/q12-5.mp3"></audio><audio preload="none" src="assets/q13-1.mp3"></audio><audio preload="none" src="assets/q13-2.mp3"></audio><audio preload="none" src="assets/q13-3.mp3"></audio><audio preload="none" src="assets/q13-4.mp3"></audio><audio preload="none" src="assets/q13-5.mp3"></audio><audio preload="none" src="assets/q14-1.mp3"></audio><audio preload="none" src="assets/q14-2.mp3"></audio><audio preload="none" src="assets/q14-3.mp3"></audio><audio preload="none" src="assets/q14-4.mp3"></audio><audio preload="none" src="assets/q14-5.mp3"></audio><audio preload="none" src="assets/q15-1.mp3"></audio><audio preload="none" src="assets/q15-2.mp3"></audio><audio preload="none" src="assets/q15-3.mp3"></audio><audio preload="none" src="assets/q15-4.mp3"></audio><audio preload="none" src="assets/q15-5.mp3"></audio><audio preload="none" src="assets/host-call-choose.mp3"></audio><audio preload="none" src="assets/host-hangup.mp3"></audio><audio preload="none" src="assets/host-lost.mp3"></audio><audio preload="none" src="assets/host-helped.mp3"></audio><audio preload="none" src="assets/host-life.mp3"></audio><audio preload="none" src="assets/host-tournament.mp3"></audio><audio preload="none" src="assets/host-subscribed.mp3"></audio><audio preload="none" src="assets/host-incoming.mp3"></audio><audio preload="none" src="assets/host-watch.mp3"></audio><audio preload="none" src="assets/host-tourn-win.mp3"></audio><audio preload="none" src="assets/host-tourn-lose.mp3"></audio><audio preload="none" src="assets/phone-hangup.mp3"></audio><audio preload="none" src="assets/call-khaled.mp3"></audio><audio preload="none" src="assets/call-sara.mp3"></audio><audio preload="none" src="assets/call-mother.mp3"></audio><audio preload="none" src="assets/call-fahad.mp3"></audio><audio preload="none" src="assets/life-mother.mp3"></audio><audio preload="none" src="assets/life-brother.mp3"></audio><audio preload="none" src="assets/life-self.mp3"></audio><audio preload="none" src="assets/watch-salem.mp3"></audio><audio preload="none" src="assets/watch-noura.mp3"></audio><audio preload="none" src="assets/watch-reem.mp3"></audio><audio preload="none" src="assets/watch-fahad.mp3"></audio><audio preload="none" src="assets/friend-abufahad-hello.mp3"></audio><audio preload="none" src="assets/friend-abufahad-pick1.mp3"></audio><audio preload="none" src="assets/friend-abufahad-pick2.mp3"></audio><audio preload="none" src="assets/friend-abufahad-pick3.mp3"></audio><audio preload="none" src="assets/friend-abufahad-pick4.mp3"></audio><audio preload="none" src="assets/friend-abufahad-lost.mp3"></audio><audio preload="none" src="assets/friend-abufahad-hangup.mp3"></audio><audio preload="none" src="assets/friend-sara-hello.mp3"></audio><audio preload="none" src="assets/friend-sara-pick1.mp3"></audio><audio preload="none" src="assets/friend-sara-pick2.mp3"></audio><audio preload="none" src="assets/friend-sara-pick3.mp3"></audio><audio preload="none" src="assets/friend-sara-pick4.mp3"></audio><audio preload="none" src="assets/friend-sara-lost.mp3"></audio><audio preload="none" src="assets/friend-sara-hangup.mp3"></audio><audio preload="none" src="assets/friend-khaled-hello.mp3"></audio><audio preload="none" src="assets/friend-khaled-pick1.mp3"></audio><audio preload="none" src="assets/friend-khaled-pick2.mp3"></audio><audio preload="none" src="assets/friend-khaled-pick3.mp3"></audio><audio preload="none" src="assets/friend-khaled-pick4.mp3"></audio><audio preload="none" src="assets/friend-khaled-lost.mp3"></audio><audio preload="none" src="assets/friend-khaled-hangup.mp3"></audio><audio preload="none" src="assets/friend-rami-hello.mp3"></audio><audio preload="none" src="assets/friend-rami-pick1.mp3"></audio><audio preload="none" src="assets/friend-rami-pick2.mp3"></audio><audio preload="none" src="assets/friend-rami-pick3.mp3"></audio><audio preload="none" src="assets/friend-rami-pick4.mp3"></audio><audio preload="none" src="assets/friend-rami-lost.mp3"></audio><audio preload="none" src="assets/friend-rami-hangup.mp3"></audio></div>
+<script>
+"use strict";
+var LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+var QUESTIONS=[{"tier": 1, "file": "q01-1.mp3", "q": "ما عاصمة المملكة العربية السعودية؟", "opts": ["جدة", "الرياض", "مكة المكرمة", "الدمام"], "correct": 1}, {"tier": 1, "file": "q01-2.mp3", "q": "ما لون السماء في يوم صافٍ؟", "opts": ["أخضر", "أحمر", "أزرق", "أصفر"], "correct": 2}, {"tier": 1, "file": "q01-3.mp3", "q": "كم عدد أيام الأسبوع؟", "opts": ["خمسة", "ستة", "ثمانية", "سبعة"], "correct": 3}, {"tier": 1, "file": "q01-4.mp3", "q": "أي حيوان يموء؟", "opts": ["القطة", "الكلب", "الحصان", "البقرة"], "correct": 0}, {"tier": 1, "file": "q01-5.mp3", "q": "من أي جهة تشرق الشمس؟", "opts": ["الشمال", "الشرق", "الغرب", "الجنوب"], "correct": 1}, {"tier": 2, "file": "q02-1.mp3", "q": "ما أكبر كوكب في المجموعة الشمسية؟", "opts": ["زحل", "المريخ", "المشتري", "نبتون"], "correct": 2}, {"tier": 2, "file": "q02-2.mp3", "q": "ما عاصمة جمهورية مصر العربية؟", "opts": ["الإسكندرية", "الجيزة", "الأقصر", "القاهرة"], "correct": 3}, {"tier": 2, "file": "q02-3.mp3", "q": "كم ساعة في اليوم الواحد؟", "opts": ["أربع وعشرون ساعة", "اثنتا عشرة ساعة", "ثماني عشرة ساعة", "ثلاثون ساعة"], "correct": 0}, {"tier": 2, "file": "q02-4.mp3", "q": "ما أسرع حيوان بري في العالم؟", "opts": ["الأسد", "الفهد", "الغزال", "الحصان"], "correct": 1}, {"tier": 2, "file": "q02-5.mp3", "q": "ما عاصمة دولة الإمارات العربية المتحدة؟", "opts": ["دبي", "الشارقة", "أبوظبي", "العين"], "correct": 2}, {"tier": 3, "file": "q03-1.mp3", "q": "ما عاصمة اليابان؟", "opts": ["كيوتو", "أوساكا", "ناغويا", "طوكيو"], "correct": 3}, {"tier": 3, "file": "q03-2.mp3", "q": "كم لاعبًا في فريق كرة القدم داخل الملعب؟", "opts": ["أحد عشر لاعبًا", "عشرة لاعبين", "تسعة لاعبين", "اثنا عشر لاعبًا"], "correct": 0}, {"tier": 3, "file": "q03-3.mp3", "q": "ما أول سورة في القرآن الكريم؟", "opts": ["البقرة", "الفاتحة", "الإخلاص", "يس"], "correct": 1}, {"tier": 3, "file": "q03-4.mp3", "q": "أي معدن يكون سائلًا في درجة حرارة الغرفة؟", "opts": ["الحديد", "النحاس", "الزئبق", "الألمنيوم"], "correct": 2}, {"tier": 3, "file": "q03-5.mp3", "q": "في أي قارة تقع مصر؟", "opts": ["آسيا", "أوروبا", "أمريكا الجنوبية", "أفريقيا"], "correct": 3}, {"tier": 4, "file": "q04-1.mp3", "q": "من كتب مسرحية هاملت؟", "opts": ["وليم شكسبير", "تشارلز ديكنز", "فيكتور هوغو", "ليو تولستوي"], "correct": 0}, {"tier": 4, "file": "q04-2.mp3", "q": "ما عاصمة أستراليا؟", "opts": ["سيدني", "كانبرا", "ملبورن", "بيرث"], "correct": 1}, {"tier": 4, "file": "q04-3.mp3", "q": "ما الغاز الذي نتنفسه لنعيش؟", "opts": ["ثاني أكسيد الكربون", "الهيدروجين", "الأكسجين", "النيتروجين"], "correct": 2}, {"tier": 4, "file": "q04-4.mp3", "q": "ما النهر الذي يمر بمصر ويصب في البحر المتوسط؟", "opts": ["الفرات", "دجلة", "الأردن", "النيل"], "correct": 3}, {"tier": 4, "file": "q04-5.mp3", "q": "ما عملة اليابان؟", "opts": ["الين", "اليوان", "الوون", "الروبية"], "correct": 0}, {"tier": 5, "file": "q05-1.mp3", "q": "من أول رئيس للولايات المتحدة الأمريكية؟", "opts": ["أبراهام لينكولن", "جورج واشنطن", "توماس جيفرسون", "جون آدامز"], "correct": 1}, {"tier": 5, "file": "q05-2.mp3", "q": "ما العنصر الذي رمزه الكيميائي Fe؟", "opts": ["النحاس", "الزنك", "الحديد", "الرصاص"], "correct": 2}, {"tier": 5, "file": "q05-3.mp3", "q": "ما عاصمة كندا؟", "opts": ["تورونتو", "فانكوفر", "مونتريال", "أوتاوا"], "correct": 3}, {"tier": 5, "file": "q05-4.mp3", "q": "أي كوكب يلقب بالكوكب الأحمر؟", "opts": ["المريخ", "الزهرة", "عطارد", "أورانوس"], "correct": 0}, {"tier": 5, "file": "q05-5.mp3", "q": "من رسم لوحة الموناليزا؟", "opts": ["بابلو بيكاسو", "ليوناردو دا فينشي", "فان غوخ", "كلود مونيه"], "correct": 1}, {"tier": 6, "file": "q06-1.mp3", "q": "ما أكبر محيطات العالم؟", "opts": ["الأطلسي", "الهندي", "الهادئ", "المتجمد الشمالي"], "correct": 2}, {"tier": 6, "file": "q06-2.mp3", "q": "في أي سنة هبط الإنسان أول مرة على سطح القمر؟", "opts": ["ألف وتسعمئة وتسع وخمسون", "ألف وتسعمئة وخمس وستون", "ألف وتسعمئة واثنتان وسبعون", "ألف وتسعمئة وتسع وستون"], "correct": 3}, {"tier": 6, "file": "q06-3.mp3", "q": "ما عاصمة تركيا؟", "opts": ["أنقرة", "إسطنبول", "إزمير", "أنطاليا"], "correct": 0}, {"tier": 6, "file": "q06-4.mp3", "q": "ما وحدة قياس شدة التيار الكهربائي؟", "opts": ["الفولت", "الأمبير", "الواط", "الأوم"], "correct": 1}, {"tier": 6, "file": "q06-5.mp3", "q": "ما أكبر صحراء حارة في العالم؟", "opts": ["صحراء الربع الخالي", "صحراء غوبي", "الصحراء الكبرى في أفريقيا", "صحراء كالاهاري"], "correct": 2}, {"tier": 7, "file": "q07-1.mp3", "q": "من مؤلف رواية البؤساء؟", "opts": ["ألكسندر دوما", "إميل زولا", "غوستاف فلوبير", "فيكتور هوغو"], "correct": 3}, {"tier": 7, "file": "q07-2.mp3", "q": "كم عدد عظام جسم الإنسان البالغ تقريبًا؟", "opts": ["مئتان وست عظام", "مئة وست عظام", "ثلاثمئة وست عظام", "مئتان وستون عظمة"], "correct": 0}, {"tier": 7, "file": "q07-3.mp3", "q": "ما عاصمة نيوزيلندا؟", "opts": ["أوكلاند", "ويلينغتون", "كرايستشيرش", "هاميلتون"], "correct": 1}, {"tier": 7, "file": "q07-4.mp3", "q": "ما أخف عنصر كيميائي؟", "opts": ["الأكسجين", "الكربون", "الهيدروجين", "الهيليوم"], "correct": 2}, {"tier": 7, "file": "q07-5.mp3", "q": "ما البحر الواقع بين السعودية ومصر؟", "opts": ["بحر العرب", "البحر المتوسط", "الخليج العربي", "البحر الأحمر"], "correct": 3}, {"tier": 8, "file": "q08-1.mp3", "q": "من اكتشف البنسلين؟", "opts": ["ألكسندر فلمنغ", "لويس باستور", "روبرت كوخ", "جوزيف ليستر"], "correct": 0}, {"tier": 8, "file": "q08-2.mp3", "q": "ما عاصمة سويسرا الفعلية ومقر حكومتها؟", "opts": ["زيورخ", "برن", "جنيف", "بازل"], "correct": 1}, {"tier": 8, "file": "q08-3.mp3", "q": "ما أطول عظمة في جسم الإنسان؟", "opts": ["عظمة الساق", "عظمة العضد", "عظمة الفخذ", "عظمة الشظية"], "correct": 2}, {"tier": 8, "file": "q08-4.mp3", "q": "في أي سنة سقطت غرناطة آخر معاقل الأندلس؟", "opts": ["ألف وأربعمئة واثنتان وثمانون", "ألف وخمسمئة واثنتان", "ألف وأربعمئة وتسعون", "ألف وأربعمئة واثنتان وتسعون"], "correct": 3}, {"tier": 8, "file": "q08-5.mp3", "q": "ما أكبر جزيرة في العالم؟", "opts": ["غرينلاند", "مدغشقر", "بورنيو", "سومطرة"], "correct": 0}, {"tier": 9, "file": "q09-1.mp3", "q": "كم تبلغ سرعة الضوء في الفراغ تقريبًا؟", "opts": ["مئة وخمسون ألف كيلومتر في الثانية", "ثلاثمئة ألف كيلومتر في الثانية", "ثلاثون ألف كيلومتر في الثانية", "مليون كيلومتر في الثانية"], "correct": 1}, {"tier": 9, "file": "q09-2.mp3", "q": "من ترجم كتاب كليلة ودمنة إلى العربية؟", "opts": ["الجاحظ", "ابن خلدون", "ابن المقفع", "المتنبي"], "correct": 2}, {"tier": 9, "file": "q09-3.mp3", "q": "ما عاصمة كازاخستان؟", "opts": ["ألماتي", "بيشكيك", "طشقند", "أستانا"], "correct": 3}, {"tier": 9, "file": "q09-4.mp3", "q": "من أول إنسان صعد إلى الفضاء؟", "opts": ["يوري غاغارين", "نيل أرمسترونغ", "باز ألدرين", "فالنتينا تيريشكوفا"], "correct": 0}, {"tier": 9, "file": "q09-5.mp3", "q": "ما عاصمة دولة قطر؟", "opts": ["الوكرة", "الدوحة", "الخور", "الريان"], "correct": 1}, {"tier": 10, "file": "q10-1.mp3", "q": "ما أعمق نقطة معروفة في محيطات الأرض؟", "opts": ["خندق بورتوريكو", "خندق جاوة", "خندق ماريانا", "خندق تونغا"], "correct": 2}, {"tier": 10, "file": "q10-2.mp3", "q": "ما عاصمة الإكوادور؟", "opts": ["ليما", "بوغوتا", "لاپاز", "كيتو"], "correct": 3}, {"tier": 10, "file": "q10-3.mp3", "q": "من مؤلف رواية دون كيخوته؟", "opts": ["ميغيل دي سرفانتس", "لوبي دي فيغا", "فرانسيسكو غويا", "بابلو نيرودا"], "correct": 0}, {"tier": 10, "file": "q10-4.mp3", "q": "من أي عضو يفرز هرمون الأنسولين؟", "opts": ["الكبد", "البنكرياس", "الطحال", "الغدة الدرقية"], "correct": 1}, {"tier": 10, "file": "q10-5.mp3", "q": "في أي سنة تأسست منظمة الأمم المتحدة؟", "opts": ["ألف وتسعمئة وتسع وثلاثون", "ألف وتسعمئة وثمان وأربعون", "ألف وتسعمئة وخمس وأربعون", "ألف وتسعمئة وخمسون"], "correct": 2}, {"tier": 11, "file": "q11-1.mp3", "q": "ما أصغر دولة في العالم من حيث المساحة؟", "opts": ["موناكو", "سان مارينو", "ليختنشتاين", "الفاتيكان"], "correct": 3}, {"tier": 11, "file": "q11-2.mp3", "q": "كم عدد الكروموسومات في خلية الإنسان الطبيعية؟", "opts": ["ستة وأربعون", "أربعة وعشرون", "اثنان وثلاثون", "ثمانية وأربعون"], "correct": 0}, {"tier": 11, "file": "q11-3.mp3", "q": "ما عاصمة منغوليا؟", "opts": ["أولان أودي", "أولان باتور", "إركوتسك", "هوهوت"], "correct": 1}, {"tier": 11, "file": "q11-4.mp3", "q": "من مؤلف ملحمتي الإلياذة والأوديسة؟", "opts": ["أرسطو", "أفلاطون", "هوميروس", "سقراط"], "correct": 2}, {"tier": 11, "file": "q11-5.mp3", "q": "ما أطول سلسلة جبال في العالم؟", "opts": ["الهيمالايا", "الألب", "الأطلس", "الأنديز"], "correct": 3}, {"tier": 12, "file": "q12-1.mp3", "q": "ما عاصمة لاوس؟", "opts": ["فينتيان", "هانوي", "بنوم بنه", "بانكوك"], "correct": 0}, {"tier": 12, "file": "q12-2.mp3", "q": "من اكتشف الأشعة السينية؟", "opts": ["ماري كوري", "فيلهلم رونتغن", "هنري بيكريل", "إرنست رذرفورد"], "correct": 1}, {"tier": 12, "file": "q12-3.mp3", "q": "ما أكبر بحيرة عذبة في العالم من حيث المساحة؟", "opts": ["بحيرة فيكتوريا", "بحيرة بايكال", "بحيرة سوبيريور", "بحيرة تنجانيقا"], "correct": 2}, {"tier": 12, "file": "q12-4.mp3", "q": "في أي سنة وقعت معركة حطين؟", "opts": ["ألف ومئة وتسع وتسعون", "ألف ومئتان وسبعون", "ألف ومئة وسبع وأربعون", "ألف ومئة وسبع وثمانون"], "correct": 3}, {"tier": 12, "file": "q12-5.mp3", "q": "من مؤلف رواية الجريمة والعقاب؟", "opts": ["فيودور دوستويفسكي", "ليو تولستوي", "أنطون تشيخوف", "إيفان تورغينيف"], "correct": 0}, {"tier": 13, "file": "q13-1.mp3", "q": "ما عاصمة بوركينا فاسو؟", "opts": ["باماكو", "واغادوغو", "نيامي", "داكار"], "correct": 1}, {"tier": 13, "file": "q13-2.mp3", "q": "ما أصغر عظمة في جسم الإنسان؟", "opts": ["عظمة السندان", "عظمة المطرقة", "عظمة الركاب في الأذن", "عظمة الترقوة"], "correct": 2}, {"tier": 13, "file": "q13-3.mp3", "q": "ما العنصر الذي رمزه الكيميائي W؟", "opts": ["التنغستن", "القصدير", "التيتانيوم", "الفاناديوم"], "correct": 3}, {"tier": 13, "file": "q13-4.mp3", "q": "من مؤلف كتاب الأمير؟", "opts": ["دانتي أليغييري", "نيكولو ميكافيلي", "فرانشيسكو بتراركا", "جيوفاني بوكاتشيو"], "correct": 1}, {"tier": 13, "file": "q13-5.mp3", "q": "ما أعمق بحيرة في العالم؟", "opts": ["بحيرة بايكال", "بحيرة تنجانيقا", "بحيرة قزوين", "بحيرة ميشيغان"], "correct": 0}, {"tier": 14, "file": "q14-1.mp3", "q": "ما عاصمة سيراليون؟", "opts": ["كوناكري", "مونروفيا", "أبيدجان", "فريتاون"], "correct": 3}, {"tier": 14, "file": "q14-2.mp3", "q": "من الجغرافي المسلم صاحب خريطة العالم الشهيرة في القرن الثاني عشر؟", "opts": ["ابن بطوطة", "الإدريسي", "ياقوت الحموي", "المسعودي"], "correct": 1}, {"tier": 14, "file": "q14-3.mp3", "q": "ما الغاز الذي يشكل أغلب الغلاف الجوي للأرض؟", "opts": ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الأرغون"], "correct": 2}, {"tier": 14, "file": "q14-4.mp3", "q": "حول أي سنة اخترع غوتنبرغ الطباعة بالحروف المتحركة في أوروبا؟", "opts": ["ألف وثلاثمئة وأربعون", "ألف وأربعمئة وأربعون", "ألف وخمسمئة وأربعون", "ألف ومئتان وأربعون"], "correct": 1}, {"tier": 14, "file": "q14-5.mp3", "q": "ما أكبر عضو داخلي في جسم الإنسان؟", "opts": ["القلب", "الرئة", "الكلى", "الكبد"], "correct": 3}, {"tier": 15, "file": "q15-1.mp3", "q": "ما عاصمة مملكة بوتان؟", "opts": ["كاتماندو", "تيمفو", "دكا", "كولومبو"], "correct": 1}, {"tier": 15, "file": "q15-2.mp3", "q": "ما العنصر الذي رمزه الكيميائي Sb؟", "opts": ["الأنتيمون", "الزرنيخ", "البزموت", "السيلينيوم"], "correct": 0}, {"tier": 15, "file": "q15-3.mp3", "q": "من مؤلف رسالة الغفران؟", "opts": ["الجاحظ", "أبو حيان التوحيدي", "أبو العلاء المعري", "ابن قتيبة"], "correct": 2}, {"tier": 15, "file": "q15-4.mp3", "q": "ما أطول نهر في قارة آسيا؟", "opts": ["نهر الغانج", "نهر الميكونغ", "النهر الأصفر", "نهر اليانغتسي"], "correct": 3}, {"tier": 15, "file": "q15-5.mp3", "q": "في أي سنة تأسست جامعة القرويين في فاس؟", "opts": ["ثمانمئة وتسع وخمسون", "تسعمئة وتسع وخمسون", "سبعمئة وتسع وخمسون", "ألف وتسع وخمسون"], "correct": 0}];
+var CLIPS={greeting:"assets/host-greeting.mp3",welcome:"assets/host-welcome.mp3",test:"assets/host-test.mp3",qintro:"assets/host-qintro.mp3",qhard:"assets/host-qhard.mp3",correct1:"assets/host-correct1.mp3",correct2:"assets/host-correct2.mp3",wrong:"assets/host-wrong.mp3",fifty:"assets/host-fifty.mp3",phone:"assets/host-phone.mp3",audience:"assets/host-audience.mp3",confirm:"assets/host-confirm.mp3",walk:"assets/host-walk.mp3",million:"assets/host-million.mp3",safe:"assets/host-safe.mp3",finalq:"assets/host-finalq.mp3",switchq:"assets/host-switch.mp3",friend:"assets/friend-hello.mp3",audintro:"assets/audience-intro.mp3",applause:"assets/applause.mp3",cheer:"assets/cheer.mp3",ooh:"assets/ooh.mp3",ring:"assets/phone-ring.mp3",tension:"assets/tension.mp3",sfxcorrect:"assets/correct.mp3",sfxwrong:"assets/wrong.mp3",hangup:"assets/phone-hangup.mp3"};
+var app=document.getElementById("app"),statusEl=document.getElementById("status");
+var voiceEl=new Audio(),sfxEl=new Audio(),sfx2El=new Audio();
+voiceEl.preload="auto";sfxEl.preload="auto";sfx2El.preload="auto";
+var muted=false,seqToken=0,busy=false;
+var bags={},lastDrawn={};
+var run=null;
+var profile={title:"",confidence:50,focus:50,fame:10,subscribed:false,wins:0,losses:0,calls:0};
+var tourn=null,pendingExtra="";
+var FRIENDS=[
+ {key:"abufahad",name:"أبو فهد",desc:"صوته ضخم وخبرته كبيرة، بس أحيانًا يكون مشغول ويقفل الخط",help:0.65,lost:0.20,acc:0.80},
+ {key:"sara",name:"سارة",desc:"ذكية وسريعة، غالبًا تساعدك، بس صوتها يقطّع أحيانًا",help:0.70,lost:0.15,acc:0.90},
+ {key:"khaled",name:"خالد المزّاح",desc:"يضحك ويمزح، ممكن يساعدك وممكن يقفل الخط في وجهك وهو يلعب",help:0.45,lost:0.25,acc:0.65},
+ {key:"rami",name:"الأستاذ رامي",desc:"هادئ ومدروس، أقوى واحد يساعدك، ونادرًا يقفل الخط",help:0.75,lost:0.15,acc:0.92}];
+var CALLERS=[
+ {key:"khaled",name:"خالد",clip:"call-khaled.mp3",desc:"يتحداك في البطولة",line:"أنا خالد، أتحداك في البطولة! إن كنت قدها، اشترك وواجهني وجهًا لوجه.",reply:"قبلت التحدي يا خالد! البطولة بيننا، والكأس للأذكى."},
+ {key:"sara",name:"سارة",clip:"call-sara.mp3",desc:"تدعوك تشترك في البطولة",line:"أنا سارة، شفتك في الاستوديو. اشترك في البطولة، وخلّنا نشوف من الأذكى.",reply:"تمام يا سارة، باشترك في البطولة، واستعدي للمواجهة."},
+ {key:"mother",name:"أمك",clip:"call-mother.mp3",desc:"تشجعك وتدعي لك",line:"يا وليدي، أنا أمك. قلبي معك، ركّز زين، وبتفوز بالمليون إن شاء الله.",reply:"دعواتك يا أمي هي سر قوتي، وبرجع لك بالمليون."},
+ {key:"fahad",name:"فهد",clip:"call-fahad.mp3",desc:"خصمك يستفزك",line:"أنا فهد، خصمك في البطولة. المليون لي أنا، لا تحلم فيه.",reply:"نشوف يا فهد، الكرسي ما يخوفني، والبطولة تحسمها الأسئلة."}];
+function bump(k,v){profile[k]=Math.max(0,Math.min(100,profile[k]+v));}
+function profileLine(){return "لقبك: "+(profile.title||"لسا ما اخترت لقب")+" — الثقة "+profile.confidence+"، التركيز "+profile.focus+"، الشهرة "+profile.fame+(profile.subscribed?" — مشترك في البطولة":" — غير مشترك في البطولة")+" — فوز بالبطولة "+profile.wins+"، خسارة "+profile.losses+"، مكالمات رديت عليها "+profile.calls+".";}
+function fmt(n){return n.toLocaleString("ar-EG");}
+function say(t){statusEl.textContent=t;}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function drawQuestion(tier){
+  var pool=QUESTIONS.filter(function(q){return q.tier===tier;});
+  if(!bags[tier]||!bags[tier].length){bags[tier]=shuffle(pool.slice());if(bags[tier].length>1&&bags[tier][bags[tier].length-1].file===lastDrawn[tier]){var t=bags[tier].pop();bags[tier].unshift(t);}}
+  var q=bags[tier].pop();lastDrawn[tier]=q.file;return q;
+}
+function playOn(el,src,vol,done){
+  var token=seqToken,finished=false;
+  function finish(){if(finished)return;finished=true;el.onended=null;el.onerror=null;if(done&&token===seqToken)done();}
+  if(muted){setTimeout(finish,60);return;}
+  el.pause();el.src=src;el.volume=vol;el.currentTime=0;
+  el.onended=finish;
+  el.onerror=function(){say("تعذّر تشغيل مقطع صوتي، نكمل اللعبة بالنص.");finish();};
+  var p=el.play();
+  if(p&&p.catch)p.catch(function(){say("الصوت يحتاج ضغطة: اضغط أي خيار لسماعه.");finish();});
+  setTimeout(function(){if(!finished&&el.duration&&isFinite(el.duration))setTimeout(finish,Math.max(0,(el.duration-el.currentTime)*1000+2500));},400);
+}
+function playVoice(name,done){playOn(voiceEl,"assets/"+name,1,done);}
+function playSfx(name,vol,done){playOn(sfxEl,CLIPS[name],vol==null?0.9:vol,done);}
+function playSfx2(name,vol){playOn(sfx2El,CLIPS[name],vol==null?0.55:vol,null);}
+function chain(steps){seqToken++;var token=seqToken;var i=0;function next(){if(token!==seqToken)return;if(i>=steps.length)return;var s=steps[i++];s(next);}next();}
+function stopAll(){seqToken++;[voiceEl,sfxEl,sfx2El].forEach(function(el){el.pause();el.onended=null;});}
+function primeAudio(){[voiceEl,sfxEl,sfx2El].forEach(function(el){if(!el.src){el.src=CLIPS.applause;el.volume=0;var p=el.play();if(p&&p.then)p.then(function(){el.pause();el.currentTime=0;}).catch(function(){});}});}
+function renderLadder(){
+  var ol=document.getElementById("ladder");ol.innerHTML="";
+  for(var i=14;i>=0;i--){var li=document.createElement("li");
+    if(i===4||i===9)li.className="safe";
+    if(run&&i===run.level)li.className+=" now";
+    if(run&&i<run.level)li.className+=" done";
+    li.innerHTML="<span>السؤال "+(i+1)+((i===4||i===9)?" — محطة أمان":"")+"</span><span>"+fmt(LADDER[i])+" ريال</span>";
+    ol.appendChild(li);}
+  if(window.innerWidth<860)document.getElementById("ladderBox").removeAttribute("open");
+}
+function screen(title,info,choices){
+  busy=false;app.innerHTML="";
+  var h=document.createElement("h2");h.tabIndex=-1;h.textContent=title;app.appendChild(h);
+  if(info){var p=document.createElement("p");p.className="info";p.textContent=info;app.appendChild(p);}
+  var box=document.createElement("div");box.className="choices";app.appendChild(box);
+  choices.forEach(function(c){
+    var b=document.createElement("button");b.type="button";b.className="choice"+(c.cls?" "+c.cls:"");
+    b.innerHTML='<span class="num" aria-hidden="true">'+c.num+"</span><span></span>";
+    b.lastChild.textContent=c.label;
+    b.setAttribute("aria-label","الخيار "+c.num+": "+c.label);
+    if(c.disabled)b.disabled=true;
+    b.addEventListener("click",function(){if(busy)return;primeAudio();c.action();});
+    box.appendChild(b);});
+  renderLadder();h.focus({preventScroll:true});
+}
+function backChoice(action){return{num:9,label:"رجوع",action:action||showMenu};}
+function showMenu(){
+  stopAll();run=null;tourn=null;renderLadder();
+  screen("القائمة الرئيسية","اختر برقم الخيار. اختبار الصوت أولًا لتتأكد أن صوت المقدّم سامي النور والمكالمات والجمهور تعمل عندك.\n"+profileLine(),[
+    {num:1,label:"اختبار الصوت",action:soundTest},
+    {num:2,label:"ابدأ اللعبة — خمسة عشر سؤالًا نحو المليون",action:startGame},
+    {num:3,label:"حياة المتسابق — بيتك وأهلك ولقبك",action:lifeScreen},
+    {num:4,label:profile.subscribed?"البطولة — أنت مشترك، ادخل مواجهة":"اشترك في البطولة",action:tournamentScreen},
+    {num:5,label:"مكالمات واردة — ناس يدقون عليك ويتحدونك",action:function(){incomingScreen(false);}},
+    {num:6,label:"تفرّج على المتسابقين ومكالماتهم",action:watchScreen},
+    {num:7,label:"طريقة اللعب ووسائل المساعدة",action:howTo},
+    {num:8,label:"سلّم الجوائز ومحطات الأمان",action:ladderScreen},
+    {num:9,label:muted?"تشغيل الصوت":"كتم الصوت",action:function(){muted=!muted;if(muted)stopAll();say(muted?"الصوت مكتوم الآن.":"الصوت يعمل الآن.");showMenu();}}
+  ]);
+}
+function soundTest(){
+  screen("اختبار الصوت","تسمع الآن أولًا ترحيب المقدّم سامي النور: السلام عليكم ورحمة الله وبركاته، كيف حالكم يا أبطال؟ مع تصفيق الجمهور وهتافهم، ثم صوت المقدّم، ثم رنين جوال على السبيكر، ثم خالد يرد عليك، ثم صوت قفل الخط، ثم تصفيق الجمهور.",[
+    {num:1,label:"إيقاف الاختبار والرجوع للقائمة",action:showMenu}]);
+  chain([
+    function(n){playSfx2("applause",0.55);playVoice("host-greeting.mp3",n);},
+    function(n){playSfx("cheer",0.9,n);},
+    function(n){playVoice("host-test.mp3",n);},
+    function(n){playSfx("ring",0.9,n);},
+    function(n){playVoice("friend-khaled-hello.mp3",n);},
+    function(n){playSfx("hangup",0.9,n);},
+    function(n){playSfx("applause",0.9,n);},
+    function(n){say("انتهى اختبار الصوت. إذا سمعت ترحيب المقدّم والجمهور يصفق ويهتف، ثم الرنين وخالد وقفل الخط والتصفيق، فالصوت يعمل زين.");n();}
+  ]);
+}
+function howTo(){
+  screen("طريقة اللعب","خمسة عشر سؤالًا، من مئة ريال حتى المليون. المقدّم سامي النور يسألك كل سؤال بصوته مع الخيارات الأربعة، وأنت تجاوب برقم واحد أو اثنين أو ثلاثة أو أربعة، ثم تؤكد إجابتك النهائية.\nوسائل المساعدة، كل واحدة مرة واحدة: حذف إجابتين، الاتصال بصديق على السبيكر — تختار من تدق عليه من أربعة أصدقاء لكل واحد صوته، وممكن يساعدك، وممكن يقول راحت عليّ، وممكن يقفل الخط في وجهك — وسؤال الجمهور، وتبديل السؤال.\nوفي القائمة: حياة المتسابق وبيته وأهله، وزر اشتراك في البطولة تواجه فيه خصومًا من داخل اللعبة، ومكالمات واردة ناس يدقون عليك ويتحدونك، وتقدر تتفرج على المتسابقين الثانيين وحياتهم ومكالماتهم.\nمحطتا الأمان: ألف ريال عند السؤال الخامس، واثنان وثلاثون ألفًا عند السؤال العاشر. وتقدر تنسحب بالمبلغ اللي جمعته قبل أي سؤال.",[backChoice()]);
+}
+function ladderScreen(){
+  var lines=LADDER.map(function(v,i){return "السؤال "+(i+1)+": "+fmt(v)+" ريال"+((i===4||i===9)?" — محطة أمان مضمونة":"");}).join("\n");
+  screen("سلّم الجوائز",lines,[backChoice()]);
+}
+function startGame(){
+  run={level:0,lifelines:{fifty:true,phone:true,audience:true,switchq:true},q:null,removed:{},selected:-1,extra:""};
+  screen("السلام عليكم ورحمة الله وبركاته — كيف حالكم يا أبطال؟","المقدّم سامي النور يرحّب بك وبالجمهور الآن ترحيبًا طويلًا، والجمهور يصفق ويهتف ويحيّيك. اسمع الترحيب كاملًا، وبعده يبدأ السؤال الأول.",[
+    {num:1,label:"تخطي الترحيب وابدأ السؤال الأول",action:function(){nextQuestion();}}]);
+  chain([function(n){playSfx2("applause",0.6);playVoice("host-greeting.mp3",n);},
+         function(n){playSfx("cheer",0.9,n);},
+         function(n){playSfx("applause",0.8,n);},
+         function(n){if(run&&run.level===0&&!run.q)nextQuestion();n();}]);
+}
+function nextQuestion(){
+  run.q=drawQuestion(run.level+1);run.removed={};run.selected=-1;run.extra=pendingExtra;pendingExtra="";
+  showQuestion(true);
+}
+function lifelineLabel(key,label){return run.lifelines[key]?label:label+" — استُخدمت";}
+function showQuestion(askAloud){
+  var q=run.q,level=run.level;
+  var title="السؤال "+(level+1)+" على "+fmt(LADDER[level])+" ريال: "+q.q;
+  var info="رصيدك الحالي: "+fmt(level===0?0:LADDER[level-1])+" ريال."+(run.extra?"\n"+run.extra:"");
+  var choices=q.opts.map(function(opt,i){
+    var removed=!!run.removed[i];
+    return{num:i+1,label:removed?opt+" — محذوفة":opt,disabled:removed,action:function(){selectAnswer(i);}};
+  });
+  choices.push({num:5,label:lifelineLabel("fifty","وسيلة مساعدة: حذف إجابتين"),cls:"life",disabled:!run.lifelines.fifty,action:useFifty});
+  choices.push({num:6,label:lifelineLabel("phone","وسيلة مساعدة: الاتصال بصديق"),cls:"life",disabled:!run.lifelines.phone,action:usePhone});
+  choices.push({num:7,label:lifelineLabel("audience","وسيلة مساعدة: سؤال الجمهور"),cls:"life",disabled:!run.lifelines.audience,action:useAudience});
+  choices.push({num:8,label:lifelineLabel("switchq","وسيلة مساعدة: تبديل السؤال"),cls:"life",disabled:!run.lifelines.switchq,action:useSwitch});
+  choices.push({num:9,label:"الانسحاب بالمبلغ أو الرجوع",action:walkMenu});
+  screen(title,info,choices);
+  if(askAloud){
+    var steps=[];
+    if(level===14)steps.push(function(n){playVoice("host-finalq.mp3",n);});
+    else if(level===9)steps.push(function(n){playVoice("host-qhard.mp3",n);});
+    steps.push(function(n){playSfx2("tension",0.28);playVoice(q.file,n);});
+    chain(steps);
+  }
+}
+function selectAnswer(i){
+  run.selected=i;var q=run.q;
+  screen("إجابتك: "+q.opts[i],"هل هذه إجابتك النهائية؟ بعد التأكيد ما فيه رجوع.",[
+    {num:1,label:"نعم، تأكيد نهائي",action:confirmAnswer},
+    {num:2,label:"لا، أغيّر إجابتي — رجوع للسؤال",action:function(){stopAll();showQuestion(false);}}
+  ]);
+  chain([function(n){playVoice("host-confirm.mp3",n);}]);
+}
+function confirmAnswer(){
+  busy=true;var q=run.q,level=run.level;
+  screen("لحظة توتر…","المقدّم ينظر إليك، والجمهور ساكت. هل الإجابة صحيحة؟",[]);
+  playSfx("tension",0.85,null);
+  setTimeout(function(){revealAnswer();},3000);
+}
+function safePayout(){if(run.level>=10)return 32000;if(run.level>=5)return 1000;return 0;}
+function revealAnswer(){
+  var q=run.q,level=run.level,correct=run.selected===q.correct;
+  if(correct&&level===14){
+    screen("فزت بالمليون!","إجابة صحيحة على سؤال المليون. مبروك يا بطل، ربحت ١٬٠٠٠٬٠٠٠ ريال!",[
+      {num:1,label:"العب مرة ثانية",action:startGame},backChoice()]);
+    chain([function(n){playSfx2("cheer",0.8);playSfx("applause",0.9,n);},
+           function(n){playVoice("host-million.mp3",n);}]);
+    run=null;renderLadder();return;
+  }
+  if(correct){
+    var won=LADDER[level],reachedSafe=(level===4||level===9);
+    screen("إجابة صحيحة!","ربحت "+fmt(won)+" ريال."+(reachedSafe?" ووصلت محطة أمان، هذا المبلغ مضمون لك.":"")+"\nالسؤال الجاي على "+fmt(LADDER[level+1])+" ريال.",[
+      {num:1,label:"السؤال التالي على "+fmt(LADDER[level+1])+" ريال",action:function(){run.level++;maybeIncoming();}},
+      {num:2,label:"الانسحاب الآن بـ "+fmt(won)+" ريال",action:function(){walkAway(won);}},
+      backChoice()]);
+    var steps=[function(n){playSfx2("applause",0.6);playSfx("sfxcorrect",0.85,n);},
+               function(n){playVoice(Math.random()<0.5?"host-correct1.mp3":"host-correct2.mp3",n);}];
+    if(reachedSafe)steps.push(function(n){playVoice("host-safe.mp3",n);});
+    chain(steps);return;
+  }
+  var payout=safePayout();
+  screen("إجابة خاطئة","الإجابة الصحيحة كانت: "+q.opts[q.correct]+".\n"+(payout>0?"تخرج بمبلغ محطة الأمان: "+fmt(payout)+" ريال.":"تخرج بدون مبلغ هذه المرة.")+" لعبت بذكاء يا بطل.",[
+    {num:1,label:"العب مرة ثانية",action:startGame},backChoice()]);
+  chain([function(n){playSfx2("ooh",0.7);playSfx("sfxwrong",0.85,n);},
+         function(n){playVoice("host-wrong.mp3",n);}]);
+  run=null;renderLadder();
+}
+function walkMenu(){
+  var secured=run.level===0?0:LADDER[run.level-1];
+  screen("الانسحاب أو الرجوع","إذا انسحبت الآن تخرج بـ "+fmt(secured)+" ريال.",[
+    {num:1,label:"انسحاب نهائي بـ "+fmt(secured)+" ريال",action:function(){walkAway(secured);}},
+    {num:2,label:"رجوع للسؤال ومواصلة اللعب",action:function(){showQuestion(false);}},
+    {num:3,label:"إنهاء اللعبة والرجوع للقائمة الرئيسية",action:showMenu}
+  ]);
+}
+function walkAway(amount){
+  screen("انسحبت بالمبلغ","مبروك، خرجت من اللعبة ومعك "+fmt(amount)+" ريال.",[
+    {num:1,label:"العب مرة ثانية",action:startGame},backChoice()]);
+  chain([function(n){playSfx2("applause",0.6);playVoice("host-walk.mp3",n);}]);
+  run=null;renderLadder();
+}
+function useFifty(){
+  run.lifelines.fifty=false;var q=run.q;
+  var wrong=q.opts.map(function(_,i){return i;}).filter(function(i){return i!==q.correct;});
+  shuffle(wrong);run.removed[wrong[0]]=true;run.removed[wrong[1]]=true;
+  run.extra="حذفنا إجابتين. بقى خياران: "+q.opts.map(function(o,i){return run.removed[i]?null:(i+1)+". "+o;}).filter(Boolean).join("، ")+".";
+  showQuestion(false);
+  chain([function(n){playVoice("host-fifty.mp3",n);},
+         function(n){playVoice(q.file,n);}]);
+}
+function useSwitch(){
+  run.lifelines.switchq=false;
+  var old=run.q;run.q=drawQuestion(run.level+1);run.removed={};run.extra="بدّلنا السؤال بسؤال جديد على نفس المبلغ.";
+  showQuestion(false);
+  chain([function(n){playVoice("host-switch.mp3",n);},
+         function(n){playSfx2("tension",0.28);playVoice(run.q.file,n);}]);
+}
+function usePhone(){
+  var choices=FRIENDS.map(function(f,i){return{num:i+1,label:"اتصل على "+f.name+" — "+f.desc,action:function(){dialFriend(f);}};});
+  choices.push({num:9,label:"رجوع للسؤال بدون اتصال",action:function(){stopAll();showQuestion(false);}});
+  screen("الاتصال بصديق — اختر من تدق عليه","المكالمة على السبيكر قدام الجمهور كله. انتبه: ممكن صديقك يساعدك، وممكن يقول راحت عليّ، وممكن يقفل الخط في وجهك قبل ما يجاوب، وساعتها تروح عليك الوسيلة.",choices);
+  chain([function(n){playVoice("host-call-choose.mp3",n);}]);
+}
+function dialFriend(f){
+  run.lifelines.phone=false;var q=run.q;
+  var roll=Math.random();
+  var outcome=roll<f.help?"help":(roll<f.help+f.lost?"lost":"hangup");
+  var visible=q.opts.map(function(_,i){return i;}).filter(function(i){return !run.removed[i];});
+  var pick=Math.random()<f.acc?q.correct:visible[Math.floor(Math.random()*visible.length)];
+  screen("جاري الاتصال على "+f.name+" على السبيكر","الجوّال يدق... الجمهور ساكت ويسمع معك.",[
+    {num:1,label:"اقفل الخط أنت وارجع للسؤال",action:function(){stopAll();run.extra="قفلت الخط بنفسك على "+f.name+"، وراحت عليك وسيلة الاتصال.";showQuestion(false);}}]);
+  var steps=[
+    function(n){playSfx("ring",0.95,n);},
+    function(n){playSfx("ring",0.95,n);}];
+  if(outcome==="hangup"){
+    steps.push(function(n){playVoice("friend-"+f.key+"-hangup.mp3",n);});
+    steps.push(function(n){playSfx("hangup",0.95,n);});
+    steps.push(function(n){playSfx2("ooh",0.6);playVoice("host-hangup.mp3",n);});
+    steps.push(function(n){run.extra=f.name+" قفل الخط في وجهك قبل ما يجاوب! راحت عليك المكالمة، والقرار قرارك.";showQuestion(false);n();});
+  }else{
+    steps.push(function(n){playVoice("friend-"+f.key+"-hello.mp3",n);});
+    steps.push(function(n){say("المقدّم يقرأ السؤال على "+f.name+" على السبيكر.");playVoice(q.file,n);});
+    if(outcome==="help"){
+      steps.push(function(n){playVoice("friend-"+f.key+"-pick"+(pick+1)+".mp3",n);});
+      steps.push(function(n){playVoice("host-helped.mp3",n);});
+      steps.push(function(n){run.extra=f.name+" يقول على السبيكر: أرجّح الإجابة رقم "+(pick+1)+"، "+q.opts[pick]+"."+(pick===q.correct?" وهو واثق من رأيه.":" وهو متردد شوي، ففكّر زين قبل ما تعتمد عليه.");showQuestion(false);n();});
+    }else{
+      steps.push(function(n){playVoice("friend-"+f.key+"-lost.mp3",n);});
+      steps.push(function(n){playSfx("hangup",0.8,n);});
+      steps.push(function(n){playVoice("host-lost.mp3",n);});
+      steps.push(function(n){run.extra=f.name+" قال: راحت عليّ، ما أعرف. المكالمة خلصت بدون جواب، والقرار قرارك.";showQuestion(false);n();});
+    }
+  }
+  chain(steps);
+}
+function useAudience(){
+  run.lifelines.audience=false;var q=run.q;
+  var visible=q.opts.map(function(_,i){return i;}).filter(function(i){return !run.removed[i];});
+  var correctShare=Math.round(Math.min(86,Math.max(34,78-run.level*2.4+(Math.random()*10-5))));
+  var rest=100-correctShare,shares={};
+  var others=visible.filter(function(i){return i!==q.correct;});
+  others.forEach(function(i,idx){shares[i]=idx===others.length-1?rest:Math.round(rest*Math.random()*0.7);rest-=shares[i];});
+  shares[q.correct]=correctShare;
+  run.extra="تصويت الجمهور: "+visible.map(function(i){return "رقم "+(i+1)+" "+q.opts[i]+" حصل على "+shares[i]+" بالمئة";}).join("، ")+".";
+  showQuestion(false);
+  chain([function(n){playVoice("host-audience.mp3",n);},
+         function(n){playSfx2("applause",0.45);playVoice("audience-intro.mp3",n);},
+         function(n){say(run.extra);n();}]);
+}
+function talkScene(title,line,clip,backLabel,backAction,after){
+  screen(title,line,[
+    {num:1,label:backLabel,action:function(){stopAll();backAction();}},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playVoice(clip,n);},
+         function(n){if(after)after();n();}]);
+}
+function lifeScreen(){
+  screen("حياة المتسابق","قبل كرسي المليون فيه بيت وأهل وحلم. "+profileLine(),[
+    {num:1,label:"كلام أمك قبل ما تروح الاستوديو",action:function(){bump("confidence",5);talkScene("أمك تدعي لك","يا وليدي، من صغرك وانت تحب الأسئلة. اليوم يومك، لا تخاف، أنا أدعي لك.\nثقتك زادت، صارت "+profile.confidence+".","life-mother.mp3","رجوع لحياة المتسابق",lifeScreen);}},
+    {num:2,label:"كلام أخوك اللي درّبك طول الليل",action:function(){bump("focus",5);talkScene("أخوك يشجعك","أنا أخوك، درّبنا طول الليل على الأسئلة. روح، وجيب المليون، وارجع لنا بطل.\nتركيزك زاد، صار "+profile.focus+".","life-brother.mp3","رجوع لحياة المتسابق",lifeScreen);}},
+    {num:3,label:"كلامك أنت قبل ما تجلس على الكرسي",action:function(){talkScene("أنت قبل الكرسي","أنا المتسابق، حلمي المليون، وقلبي يدق من الحماس قبل ما أجلس على الكرسي.","life-self.mp3","رجوع لحياة المتسابق",lifeScreen);}},
+    {num:4,label:"اختر لقبك في الاستوديو",action:titleScreen},
+    {num:5,label:"تفرّج على حياة المتسابقين الثانيين",action:watchScreen},
+    {num:6,label:profile.subscribed?"البطولة — أنت مشترك":"اشترك في البطولة",action:tournamentScreen},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playVoice("host-life.mp3",n);}]);
+}
+function titleScreen(){
+  var titles=["صقر المعرفة","ذئب الأسئلة","نجم الاستوديو"];
+  var choices=titles.map(function(t,i){return{num:i+1,label:"لقبي: "+t,action:function(){
+    profile.title=t;bump("fame",10);
+    screen("لقبك صار "+t,"الجمهور بيهتف: "+t+"! شهرتك صارت "+profile.fame+".",[
+      {num:1,label:profile.subscribed?"ادخل البطولة":"اشترك في البطولة بلقبك",action:profile.subscribed?tournamentScreen:subscribeScreen},
+      {num:2,label:"رجوع لحياة المتسابق",action:lifeScreen},
+      {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+    chain([function(n){playSfx("applause",0.85,n);}]);
+  }};});
+  choices.push({num:9,label:"رجوع لحياة المتسابق",action:lifeScreen});
+  screen("اختر لقبك","اللقب يظهر في البطولة ويناديك فيه الجمهور. "+profileLine(),choices);
+}
+var PEOPLE=[
+ {name:"سالم",clip:"watch-salem.mp3",line:"أنا سالم، سائق تاكسي. أتصل على أخوي كل مرة، ومرة قفل الخط في وجهي قدام الجمهور!",scene:"سالم يدق على أخوه على السبيكر... أخوه يقفل الخط في وجهه! الجمهور يضحك وسالم يضحك معهم.",host:"host-hangup.mp3",sfx:"hangup"},
+ {name:"نورة",clip:"watch-noura.mp3",line:"أنا نورة، معلمة. جمهوري طلابي كلهم، والمليون حلمي من زمان.",scene:"نورة تسأل الجمهور، وطلابها يصفقون ويصوتون لها بقوة.",host:"host-audience.mp3",sfx:"applause"},
+ {name:"ريم",clip:"watch-reem.mp3",line:"أنا ريم، أضحك وقت التوتر، وصديقتي دايم تقول لي: راحت عليّ!",scene:"ريم تدق على صديقتها على السبيكر... صديقتها تقول: راحت عليّ، ما أعرف!",host:"host-lost.mp3",sfx:"hangup"},
+ {name:"فهد",clip:"watch-fahad.mp3",line:"أنا فهد، ما أخاف من أي سؤال، والبطولة بطولتي أنا.",scene:"فهد يدق على صديقه، وصديقه يعطيه رأيه على السبيكر بثقة.",host:"host-helped.mp3",sfx:"ring"}];
+function watchScreen(){
+  var choices=PEOPLE.map(function(pp,i){return{num:i+1,label:"تفرّج على "+pp.name+" وحياته ومكالمته",action:function(){watchPerson(pp);}};});
+  choices.push({num:9,label:"رجوع للقائمة الرئيسية",action:showMenu});
+  screen("المتسابقون الثانيون","تفرّج على الناس: حياتهم، ومكالماتهم على السبيكر، ومن يقفل الخط في وجه من.",choices);
+  chain([function(n){playVoice("host-watch.mp3",n);}]);
+}
+function watchPerson(pp){
+  screen("حياة "+pp.name,pp.line,[
+    {num:1,label:"شوف مكالمة "+pp.name+" على السبيكر",action:function(){
+      screen("مكالمة "+pp.name,pp.scene,[
+        {num:1,label:"رجوع للمتسابقين الثانيين",action:watchScreen},
+        {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+      chain([function(n){playSfx("ring",0.9,n);},
+             function(n){playSfx(pp.sfx,0.9,n);},
+             function(n){playVoice(pp.host,n);}]);
+    }},
+    {num:2,label:"رجوع للمتسابقين الثانيين",action:watchScreen},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playVoice(pp.clip,n);}]);
+}
+function tournamentScreen(){
+  if(!profile.subscribed){
+    screen("بطولة المليون","بطولة داخل اللعبة ضد خصوم من الاستوديو: خمسة أسئلة، أنت ضد خصمك، واللي يجمع نقاط أكثر ياخذ الكأس. الاشتراك في هذه الجلسة. "+profileLine(),[
+      {num:1,label:"اشترك في البطولة الآن",action:subscribeScreen},
+      {num:2,label:"شوف الخصوم وحياتهم قبل الاشتراك",action:watchScreen},
+      {num:3,label:"مكالمات واردة — ناس يتحدونك تشترك",action:function(){incomingScreen(false);}},
+      {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+    chain([function(n){playVoice("host-tournament.mp3",n);}]);
+    return;
+  }
+  screen("بطولة المليون — أنت مشترك","لقبك "+(profile.title||"بطل الاستوديو")+"، فزت "+profile.wins+" مرة وخسرت "+profile.losses+" مرة. المواجهة خمسة أسئلة ضد خصم من داخل اللعبة.",[
+    {num:1,label:"ادخل مواجهة بطولة جديدة",action:startTournament},
+    {num:2,label:"مكالمات واردة من الخصوم",action:function(){incomingScreen(false);}},
+    {num:3,label:"إلغاء الاشتراك في البطولة",action:function(){profile.subscribed=false;say("ألغيت اشتراكك في البطولة.");tournamentScreen();}},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playVoice("host-tournament.mp3",n);}]);
+}
+function subscribeScreen(){
+  if(!profile.title){
+    screen("اشترك في البطولة","اختر لقبك أولًا عشان يظهر اسمك في جدول الأبطال.",[
+      {num:1,label:"اختر لقبك واشترك",action:titleScreen},
+      {num:9,label:"رجوع للبطولة",action:tournamentScreen}]);
+    return;
+  }
+  profile.subscribed=true;bump("fame",5);
+  screen("تم الاشتراك في البطولة!","اسمك في جدول الأبطال بلقب "+profile.title+". خصومك خالد وسارة وفهد يستنونك، وبيدقون عليك يتحدونك.",[
+    {num:1,label:"ادخل أول مواجهة في البطولة",action:startTournament},
+    {num:2,label:"شوف المكالمات الواردة من الخصوم",action:function(){incomingScreen(false);}},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playSfx2("applause",0.6);playVoice("host-subscribed.mp3",n);}]);
+}
+var RIVALS=["فهد","سارة","خالد"];
+function startTournament(){
+  tourn={round:0,score:0,rivalScore:0,rival:RIVALS[Math.floor(Math.random()*RIVALS.length)],tiers:[5,8,10,12,14]};
+  screen("مواجهة البطولة ضد "+tourn.rival,"خمسة أسئلة، كل جواب صح نقطة لك، و"+tourn.rival+" يجاوب بعدك. اللي نقاطه أكثر ياخذ الكأس.",[
+    {num:1,label:"ابدأ أول سؤال في المواجهة",action:tournQuestion},
+    {num:9,label:"انسحاب من المواجهة ورجوع للبطولة",action:function(){tourn=null;tournamentScreen();}}]);
+  chain([function(n){playSfx2("applause",0.5);playVoice("host-tournament.mp3",n);}]);
+}
+function tournQuestion(){
+  var tier=tourn.tiers[Math.min(tourn.round,tourn.tiers.length-1)];
+  tourn.q=drawQuestion(tier);
+  var choices=tourn.q.opts.map(function(opt,i){return{num:i+1,label:opt,action:function(){tournAnswer(i);}};});
+  choices.push({num:9,label:"انسحاب من المواجهة",action:function(){tourn=null;tournamentScreen();}});
+  screen("سؤال البطولة "+(tourn.round+1)+" ضد "+tourn.rival+": "+tourn.q.q,
+    "نقاطك "+tourn.score+"، نقاط "+tourn.rival+" "+tourn.rivalScore+". المقدّم يسألك بصوته.",choices);
+  chain([function(n){playSfx2("tension",0.28);playVoice(tourn.q.file,n);}]);
+}
+function tournAnswer(i){
+  var q=tourn.q,correct=i===q.correct;
+  if(correct)tourn.score++;
+  var rivalRight=Math.random()<0.55;
+  if(rivalRight)tourn.rivalScore++;
+  tourn.round++;
+  var done=tourn.round>=5&&tourn.score!==tourn.rivalScore;
+  var info=(correct?"جوابك صح! نقطة لك.":"جوابك غلط، الصح: "+q.opts[q.correct]+".")+"\n"+tourn.rival+(rivalRight?" جاوب صح وأخذ نقطة.":" جاوب غلط وما أخذ نقطة.")+"\nالنتيجة: أنت "+tourn.score+"، "+tourn.rival+" "+tourn.rivalScore+"."+((tourn.round>=5&&!done)?"\nتعادل! سؤال حاسم يفصل بينكم.":"");
+  screen(correct?"نقطة لك يا بطل!":"راحت عليك هذه النقطة",info,[
+    done?{num:1,label:"شوف نتيجة البطولة والكأس",action:tournFinish}
+        :{num:1,label:"السؤال التالي في المواجهة",action:tournQuestion},
+    {num:9,label:"انسحاب من المواجهة",action:function(){tourn=null;tournamentScreen();}}]);
+  chain([function(n){playSfx(correct?"sfxcorrect":"sfxwrong",0.85,n);},
+         function(n){playVoice(correct?"host-correct1.mp3":"host-wrong.mp3",n);}]);
+}
+function tournFinish(){
+  var won=tourn.score>tourn.rivalScore,rival=tourn.rival,sc=tourn.score,rs=tourn.rivalScore;
+  tourn=null;
+  if(won){profile.wins++;bump("fame",15);bump("confidence",10);}else{profile.losses++;bump("confidence",3);}
+  screen(won?"فزت في البطولة وأخذت الكأس!":"خسرت مواجهة البطولة",
+    "النتيجة النهائية: أنت "+sc+"، "+rival+" "+rs+". "+(won?"الكأس لك يا "+(profile.title||"بطل")+"، والجمهور يهتف باسمك!":"لكن البطل الحقيقي يرجع ويتحدى من جديد.")+"\n"+profileLine(),[
+    {num:1,label:"مواجهة بطولة جديدة",action:startTournament},
+    {num:2,label:"مكالمات واردة — الخصوم بيدقون عليك",action:function(){incomingScreen(false);}},
+    {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+  chain([function(n){playSfx2(won?"cheer":"ooh",0.7);playSfx(won?"applause":"sfxwrong",0.85,n);},
+         function(n){playVoice(won?"host-tourn-win.mp3":"host-tourn-lose.mp3",n);}]);
+}
+function incomingScreen(){
+  var choices=CALLERS.map(function(c,i){return{num:i+1,label:"رد على مكالمة "+c.name+" — "+c.desc,action:function(){answerCall(c);}};});
+  choices.push({num:9,label:"رجوع للقائمة الرئيسية",action:showMenu});
+  screen("مكالمات واردة","جوّالك يدق! ناس يدقون عليك: واحد يتحداك، وواحدة تدعوك للبطولة، وأمك تشجعك، وخصمك يستفزك. اختر من ترد عليه.",choices);
+  chain([function(n){playSfx("ring",0.95,n);},
+         function(n){playVoice("host-incoming.mp3",n);}]);
+}
+function answerCall(c){
+  profile.calls++;bump("confidence",4);
+  screen("مكالمة "+c.name+" على السبيكر",c.line,[
+    {num:1,label:"رد بحماس: "+c.reply,action:function(){
+      var choices=[];
+      if(c.key==="khaled"||c.key==="sara"||c.key==="fahad")
+        choices.push({num:1,label:profile.subscribed?"ادخل مواجهة البطولة الحين":"اشترك في البطولة الحين",action:tournamentScreen});
+      choices.push({num:2,label:"ابدأ لعبة المليون",action:startGame});
+      choices.push({num:3,label:"شوف مكالمات واردة ثانية",action:function(){incomingScreen(false);}});
+      choices.push({num:9,label:"رجوع للقائمة الرئيسية",action:showMenu});
+      screen("رديت على "+c.name,c.reply+"\nثقتك زادت، صارت "+profile.confidence+".",choices);
+      chain([function(n){playSfx("applause",0.7,n);}]);
+    }},
+    {num:2,label:"اقفل الخط في وجه "+c.name,action:function(){
+      bump("fame",3);
+      screen("قفلت الخط في وجه "+c.name+"!","سكرت المكالمة في وجهه مثل ما يسوون فيك أحيانًا. الجمهور يضحك، وشهرتك صارت "+profile.fame+".",[
+        {num:1,label:"شوف مكالمات واردة ثانية",action:function(){incomingScreen(false);}},
+        {num:9,label:"رجوع للقائمة الرئيسية",action:showMenu}]);
+      chain([function(n){playSfx("hangup",0.95,n);},
+             function(n){playSfx2("ooh",0.5);playVoice("host-hangup.mp3",n);}]);
+    }},
+    {num:9,label:"رجوع للمكالمات الواردة",action:function(){incomingScreen(false);}}]);
+  chain([function(n){playSfx("ring",0.9,n);},
+         function(n){playVoice(c.clip,n);}]);
+}
+function maybeIncoming(){
+  if([3,7,11].indexOf(run.level)>=0&&Math.random()<0.75){
+    var c=CALLERS[Math.floor(Math.random()*CALLERS.length)];
+    screen("مكالمة واردة قبل السؤال التالي","جوّالك يدق في الاستوديو! "+c.name+" يتصل عليك. ترد ولا تكمل السؤال؟",[
+      {num:1,label:"رد على مكالمة "+c.name,action:function(){
+        profile.calls++;bump("confidence",5);
+        pendingExtra="مكالمة "+c.name+" رفعت ثقتك قبل هذا السؤال.";
+        screen("مكالمة "+c.name,c.line+"\nثقتك زادت، صارت "+profile.confidence+".",[
+          {num:1,label:"اقفل وكمّل السؤال التالي",action:function(){stopAll();nextQuestion();}}]);
+        chain([function(n){playVoice(c.clip,n);}]);
+      }},
+      {num:2,label:"ارفض المكالمة وكمّل السؤال التالي",action:function(){stopAll();nextQuestion();}}]);
+    chain([function(n){playSfx("ring",0.95,n);},
+           function(n){playVoice("host-incoming.mp3",n);}]);
+    return;
+  }
+  nextQuestion();
+}
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var map={"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9};
+  var n=map[e.key];if(!n)return;
+  var btns=app.querySelectorAll("button.choice");
+  for(var i=0;i<btns.length;i++){var lbl=btns[i].getAttribute("aria-label")||"";if(lbl.indexOf("الخيار "+n+":")===0&&!btns[i].disabled){btns[i].click();return;}}
+});
+renderLadder();showMenu();
+</script>
+</body>
+</html>
